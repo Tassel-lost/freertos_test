@@ -29,9 +29,18 @@ constexpr osThreadAttr_t usercode_task_attributes = {
     .priority=(osPriorityNormal),
 };
 
+osThreadId_t usercode_task2_handle;
+constexpr osThreadAttr_t usercode_task2_attributes = {
+    .name = "usercode_task2",
+    .stack_size = 128 * 4,
+    .priority = osPriorityNormal,
+};
+
 void usercode_task_init() {
-    usercode_task_handle=osThreadNew(usercode_task, NULL, &usercode_task_attributes);
+
     test_queue_handle=osMessageQueueNew(10,sizeof(uint32_t),&test_queue_attributes);
+    usercode_task_handle=osThreadNew(usercode_task, NULL, &usercode_task_attributes);
+    usercode_task2_handle = osThreadNew(usercode_task2, NULL, &usercode_task2_attributes);
 }
 
 
