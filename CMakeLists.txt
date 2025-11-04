@@ -32,7 +32,12 @@ message("Build type: " ${CMAKE_BUILD_TYPE})
 enable_language(C ASM)
 
 # Create an executable object type
-add_executable(${CMAKE_PROJECT_NAME})
+add_executable(${CMAKE_PROJECT_NAME}
+        Core/Inc/my_init.h
+        Core/Src/my_init.cpp
+        Core/Src/callback.cpp
+        Core/Inc/matrix.h
+        Core/Src/matrix.cpp)
 
 # Add STM32CubeMX generated sources
 add_subdirectory(cmake/stm32cubemx)
