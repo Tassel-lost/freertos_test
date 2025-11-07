@@ -41,6 +41,11 @@ private:
     float pitch;
     float roll;
     float yaw;
+
+    float gyro_x_first;
+    float gyro_y_first;
+    float gyro_z_first;
+    uint16_t counter;
     Mahony mahony_filter;
     float q[4];  // 当前四元数 [w, x, y, z]
 public:
@@ -50,6 +55,8 @@ public:
     void acc_calculate();
     void gyro_calculate();
     void attitude_calculate();
+    void bias_calculate();
+    void bias_minor();
     IMU();
 };
 

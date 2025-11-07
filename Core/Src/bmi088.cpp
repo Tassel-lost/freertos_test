@@ -61,7 +61,7 @@ void bmi088_gyro_read_reg(uint8_t reg, uint8_t *rx_data, uint8_t length) {
     BMI088_GYRO_NS_H();
 }
 
-IMU::IMU() : mahony_filter(0.01f, 0.8f, 0.5f){
+IMU::IMU() : mahony_filter(0.01f, 2.0f, 0.5f){
     raw_range = 0;
     gyro_range = 0;
     acc_x = 0;
@@ -77,7 +77,11 @@ IMU::IMU() : mahony_filter(0.01f, 0.8f, 0.5f){
     q[1]=0.0f;
     q[2]=0.0f;
     q[3]=0.0f;
-    
+
+    gyro_x_first=0.0f;
+    gyro_y_first=0.0f;
+    gyro_z_first=0.0f;
+    counter=0;
 }
 void IMU::acc_calculate() {
     bmi088_accel_read_reg(0x41, &raw_range, 1);
@@ -110,11 +114,11 @@ void IMU::gyro_calculate() {
     int16_t gyro_z_tmp=(gyro_data[5]<<8)| gyro_data[4];
     float ratio=0.0f;
     switch (gyro_range) {
-        case 0x00:ratio=2000.f/32767.f;break;
-        case 0x01:ratio=1000.f/32767.f;break;
-        case 0x02:ratio=500.f/32767.f;break;
-        case 0x03:ratio=250.f/32767.f;break;
-        case 0x04:ratio=125.f/32767.f;break;
+        case 0x00:ratio=2000.f/32767.f/180.0f*3.1415926f;break;
+        case 0x01:ratio=1000.f/32767.f/180.0f*3.1415926f;break;
+        case 0x02:ratio=500.f/32767.f/180.0f*3.1415926f;break;
+        case 0x03:ratio=250.f/32767.f/180.0f*3.1415926f;break;
+        case 0x04:ratio=125.f/32767.f/180.0f*3.1415926f;break;
         default:ratio=0.0f;break;
     }
     gyro_x=(float)gyro_x_tmp*ratio;
@@ -122,9 +126,14 @@ void IMU::gyro_calculate() {
     gyro_z=(float)gyro_z_tmp*ratio;
 }
 void IMU::attitude_calculate() {
+    float pitch_tmp;
+    float roll_tmp;
+    float yaw_tmp;
+
     float ws[3] = {gyro_x, gyro_y, gyro_z};  // 角速度 [rad/s]
     float as[3] = {acc_x, acc_y, acc_z};     // 加速度 [m/s²]
-
+    // float ws[3] = {gyro_x, -gyro_z, gyro_y};  // X不变，Y和Z交换并翻转
+    // float as[3] = {acc_x, -acc_z, acc_y};     // 同样的变换
     // 使用Mahony算法更新四元数
     mahony_filter.update(q, ws, as);
 
@@ -136,19 +145,40 @@ void IMU::attitude_calculate() {
     // 滚转角 (roll, φ) - X轴旋转
     float sinr_cosp = 2.0f * (w * x + y * z);
     float cosr_cosp = 1.0f - 2.0f * (x * x + y * y);
-    roll = std::atan2(sinr_cosp, cosr_cosp);
+    roll_tmp = std::atan2(sinr_cosp, cosr_cosp);
 
     // 俯仰角 (pitch, θ) - Y轴旋转
     float sinp = 2.0f * (w * y - z * x);
     // 处理俯仰角奇异点（±90度）
     if (std::fabs(sinp) >= 1.0f) {
-        pitch = std::copysign(3.14159f / 2.0f, sinp);  // 使用90度
+        pitch_tmp = std::copysign(3.14159f / 2.0f, sinp);  // 使用90度
     } else {
-        pitch = std::asin(sinp);
+        pitch_tmp = std::asin(sinp);
     }
 
     // 偏航角 (yaw, ψ) - Z轴旋转
     float siny_cosp = 2.0f * (w * z + x * y);
     float cosy_cosp = 1.0f - 2.0f * (y * y + z * z);
-    yaw = std::atan2(siny_cosp, cosy_cosp);
+    yaw_tmp = std::atan2(siny_cosp, cosy_cosp);
+    pitch=pitch_tmp;
+    roll=roll_tmp;
+    yaw=yaw_tmp;
+}
+
+void IMU::bias_calculate() {
+    acc_calculate();
+    gyro_calculate();
+
+    gyro_x_first+=gyro_x;
+    gyro_y_first+=gyro_y;
+    gyro_z_first+=gyro_z;
+    counter++;
+}
+
+void IMU::bias_minor() {
+    if (counter==0)counter=1;
+
+    gyro_x=gyro_x-(gyro_x_first/counter);
+    gyro_y=gyro_y-(gyro_y_first/counter);
+    gyro_z=gyro_z-(gyro_z_first/counter);
 }

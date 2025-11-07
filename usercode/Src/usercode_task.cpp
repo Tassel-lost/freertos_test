@@ -33,13 +33,21 @@ osSemaphoreId_t test_semaphore_handle;
         const auto tick = osKernelGetTickCount();
         ++count;
         // osMessageQueuePut(test_queue_handle, &count, 0, 0);
-        imu.acc_calculate();
-        imu.gyro_calculate();
-        imu.attitude_calculate();
-        pitch = imu.get_pitch();
-        roll = imu.get_roll();
-        yaw = imu.get_yaw();
-        osDelayUntil(tick+10);
+        if (count<=1000) {
+            imu.bias_calculate();
+            osDelayUntil(tick+1);
+        }
+        if (count>1000)
+        {
+            imu.acc_calculate();
+            imu.gyro_calculate();
+            imu.bias_minor();
+            imu.attitude_calculate();
+            pitch = imu.get_pitch();
+            roll = imu.get_roll();
+            yaw = imu.get_yaw();
+            osDelayUntil(tick+10);
+        }
     }
 }
 [[noreturn]] void RC_CAL(void *argument) {
