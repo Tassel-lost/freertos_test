@@ -27,6 +27,7 @@ freertos_project/usercode_task.o: ..\usercode\Src\usercode_task.cpp \
   ..\Drivers\STM32F4xx_HAL_Driver\Inc\stm32f4xx_hal_dma.h \
   ..\Drivers\STM32F4xx_HAL_Driver\Inc\stm32f4xx_hal_dma_ex.h \
   ..\Drivers\STM32F4xx_HAL_Driver\Inc\stm32f4xx_hal_cortex.h \
+  ..\Drivers\STM32F4xx_HAL_Driver\Inc\stm32f4xx_hal_can.h \
   ..\Drivers\STM32F4xx_HAL_Driver\Inc\stm32f4xx_hal_flash.h \
   ..\Drivers\STM32F4xx_HAL_Driver\Inc\stm32f4xx_hal_flash_ex.h \
   ..\Drivers\STM32F4xx_HAL_Driver\Inc\stm32f4xx_hal_flash_ramfunc.h \
@@ -175,4 +176,5 @@ freertos_project/usercode_task.o: ..\usercode\Src\usercode_task.cpp \
   E:\keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__undef_macros \
   E:\keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\stdlib.h \
   E:\keil_v5\ARM\ARMCLANG\Bin\..\include\stdlib.h \
-  ..\Core\Inc\remote_control.h ..\Core\Inc\usart.h
+  ..\Core\Inc\remote_control.h ..\Core\Inc\usart.h ..\Core\Inc\GM6020.h \
+  ..\Core\Inc\pid.h ..\Core\Inc\can.h

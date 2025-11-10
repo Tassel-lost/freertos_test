@@ -6,17 +6,26 @@
 //#include "bmi088.h"
 #include "my_init.h"
 #include "usart.h"
+#include "GM6020.h"
+#include "can.h"
 //#include "remote_control.h"
 uint32_t count=0;
 uint32_t recv=0;
 uint32_t send=0;
 uint32_t recv2=0;
+uint32_t count1=0;
+uint32_t count2=0;
 uint8_t rx_buf[32]={0};
 extern IMU imu;
 extern RC rc;
+extern CAN_TxHeaderTypeDef tx_header;
+extern CAN_RxHeaderTypeDef rx_header;
+
 float roll=0.0f;
 float pitch=0.0f;
 float yaw=0.0f;
+
+
 
 osMessageQueueAttr_t test_queue_attributes = {.name="queue"};
 osMessageQueueId_t test_queue_handle;
@@ -26,6 +35,18 @@ osSemaphoreId_t test_semaphore_handle;
 
 // osEventFlagsAttr_t test_event_flags_attributes = { .name = "test_event_flags" };
 // osEventFlagsId_t test_event_flags_handle;
+
+void CAN_SendTestMessage(void)
+{
+    uint8_t test_data[8] = {0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88};
+    uint32_t mailbox;
+
+    if(HAL_CAN_AddTxMessage(&hcan1, &tx_header, test_data, &mailbox) == HAL_OK) {
+        count1++;
+    } else {
+        count2++;
+    }
+}
 
 
 [[noreturn]] void IMU_CAL(void *pvParameters) {
@@ -46,6 +67,9 @@ osSemaphoreId_t test_semaphore_handle;
             pitch = imu.get_pitch();
             roll = imu.get_roll();
             yaw = imu.get_yaw();
+
+
+
             osDelayUntil(tick+10);
         }
     }
@@ -63,10 +87,8 @@ osSemaphoreId_t test_semaphore_handle;
 [[noreturn]] void usercode_task3(void *argument) {
     while (true) {
         const auto tick = osKernelGetTickCount();
-        if (send++ % 5 == 0) {
-            osSemaphoreRelease(test_semaphore_handle);
-        }
-        osDelayUntil(tick + 1);
+        CAN_SendTestMessage();
+        osDelayUntil(tick + 1000);
     }
 }
 
@@ -115,7 +137,7 @@ void usercode_task_init() {
     usart_my_init();
 	
 		//HAL_UARTEx_ReceiveToIdle_DMA(&huart3,rx_buf,32);
-    // usercode_task3_handle = osThreadNew(usercode_task3, NULL, &usercode_task3_attributes);
+    usercode_task3_handle = osThreadNew(usercode_task3, NULL, &usercode_task3_attributes);
     // usercode_task4_handle = osThreadNew(usercode_task4, NULL, &usercode_task4_attributes);
 }
 

@@ -37,7 +37,8 @@ add_executable(${CMAKE_PROJECT_NAME}
         Core/Src/my_init.cpp
         Core/Src/callback.cpp
         Core/Inc/matrix.h
-        Core/Src/matrix.cpp)
+        Core/Src/matrix.cpp
+        Core/Inc/GM6020.h)
 
 # Add STM32CubeMX generated sources
 add_subdirectory(cmake/stm32cubemx)

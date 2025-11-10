@@ -4,11 +4,22 @@
 #include "usart.h"
 #include "remote_control.h"
 #include "cmsis_os2.h"
+#include"can.h"
+#include "GM6020.h"
 uint16_t size_test;
 extern uint8_t rx_buf[32];
 extern RC rc;
 extern osSemaphoreAttr_t test_semaphore_attributes  ;
 extern osSemaphoreId_t test_semaphore_handle;
+extern CAN_TxHeaderTypeDef tx_header;
+extern CAN_RxHeaderTypeDef rx_header;
+
+uint8_t tx_data[8]={0};
+uint8_t rx_data[8]={0};
+PID spid(0.0f, 0, 0.0f, 0, 0, 0.1f);
+PID ppid(0.0f, 0.0f, 0.0f, 0, 0, 0.1f);
+GM6020 motor_0(1.0f, spid, ppid, 0, 0);
+GM6020 motor_1(1.0f, spid, ppid, 0, 0);
 extern"C" void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef*huart,uint16_t size) {
     if (huart==&huart3) {
         size_test=size;
@@ -19,5 +30,16 @@ extern"C" void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef*huart,uint16_t size
         HAL_UARTEx_ReceiveToIdle_DMA(&huart3,rx_buf,32);
     }
 }
+extern "C" void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef* hcan) {
+    if (hcan==&hcan1) {
+        HAL_CAN_GetRxMessage(&hcan1, CAN_RX_FIFO0, &rx_header, rx_data);
+        if (rx_header.StdId==0x205) {
+            motor_0.canRxMsgCallback(rx_data);
+        }
+        else if (rx_header.StdId==0x206) {
+            motor_1.canRxMsgCallback(rx_data);
 
+        }
+    }
+}
 //HAL_UARTEx_ReceiveToIdle_DMA(&huart3,rx_buf,32);
