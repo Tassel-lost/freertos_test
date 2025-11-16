@@ -24,6 +24,8 @@ class RC {
     void detect_linking(bool islink){is_linking=islink;}
     void init();
     void handle();
+    float control_left(){return left_bar_horizontal*175.0f;}
+    float control_right(){return right_bar_horizontal*25.0f;}
 };
 
 

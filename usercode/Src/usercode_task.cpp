@@ -26,7 +26,8 @@ float pitch=0.0f;
 float yaw=0.0f;
 extern GM6020 motor_0;
 extern GM6020 motor_1;
-float target_position=0.f;
+float target_position_0=0.f;
+float target_position_1=0.f;
 
 osMessageQueueAttr_t test_queue_attributes = {.name="queue"};
 osMessageQueueId_t test_queue_handle;
@@ -88,14 +89,19 @@ void CAN_SendTestMessage(void)
 [[noreturn]] void usercode_task3(void *argument) {
     while (true) {
         const auto tick = osKernelGetTickCount();
+        target_position_0 =rc.control_left();
+        target_position_1 =rc.control_right();
         //CAN_SendTestMessage();
         //tx_data[6]=-0x0F;
-        motor_1.SetPosition(target_position,0,0);
-        //motor_1.SetSpeed(0,0);
+        motor_0.SetPosition(target_position_0,0,0);
+        motor_0.handle();
+        motor_1.SetPosition(target_position_1,0,0);
         motor_1.handle();
+        //motor_1.SetSpeed(0,0);
 
 
-        // motor_0.SetPosition(target_position,0,0);
+
+
 
         // motor_0.handle();
         HAL_CAN_AddTxMessage(&hcan1, &tx_header, tx_data, CAN_FilterFIFO0);
