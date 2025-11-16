@@ -89,10 +89,15 @@ void CAN_SendTestMessage(void)
     while (true) {
         const auto tick = osKernelGetTickCount();
         //CAN_SendTestMessage();
-        //tx_data[0]=0x07;
-        //motor_0.SetSpeed(60, 0);
-        motor_0.SetPosition(target_position,0,0);
-        motor_0.handle();
+        //tx_data[6]=-0x0F;
+        motor_1.SetPosition(target_position,0,0);
+        //motor_1.SetSpeed(0,0);
+        motor_1.handle();
+
+
+        // motor_0.SetPosition(target_position,0,0);
+
+        // motor_0.handle();
         HAL_CAN_AddTxMessage(&hcan1, &tx_header, tx_data, CAN_FilterFIFO0);
         osDelayUntil(tick + 1);
     }

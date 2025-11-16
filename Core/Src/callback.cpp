@@ -18,8 +18,12 @@ uint8_t tx_data[8]={0};
 uint8_t rx_data[8]={0};
 PID spid(0.005f, 0.0f, 0.f, 0.4, 3, 0.1f);
 PID ppid(40.0f, 0.0f, 100.0f, 0, 2000, 0.1f);
+
+
+PID spid_1 (0.0015f, 0.0f, 0.f, 0.4, 3, 0.1f);
+PID ppid_1 (100.0f, 0.1f, 0.0f, 200, 2000, 0.1f);
 GM6020 motor_0(1.0f, spid, ppid, 0, 0,-19.9,-180.f,180.f,0);//水平
-GM6020 motor_1(1.0f, spid, ppid, 0, 0,19.25,-28.f,28.f,1);//垂直
+GM6020 motor_1(1.0f, spid_1, ppid_1, 0, 0,19.25,-28.f,28.f,1);//垂直
 extern"C" void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef*huart,uint16_t size) {
     if (huart==&huart3) {
         size_test=size;
