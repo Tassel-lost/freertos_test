@@ -20,12 +20,13 @@ extern IMU imu;
 extern RC rc;
 extern CAN_TxHeaderTypeDef tx_header;
 extern CAN_RxHeaderTypeDef rx_header;
-
+extern uint8_t tx_data[8];
 float roll=0.0f;
 float pitch=0.0f;
 float yaw=0.0f;
-
-
+extern GM6020 motor_0;
+extern GM6020 motor_1;
+float target_position=0.f;
 
 osMessageQueueAttr_t test_queue_attributes = {.name="queue"};
 osMessageQueueId_t test_queue_handle;
@@ -55,7 +56,7 @@ void CAN_SendTestMessage(void)
         ++count;
         // osMessageQueuePut(test_queue_handle, &count, 0, 0);
         if (count<=1000) {
-            imu.bias_calculate();
+            //imu.bias_calculate();
             osDelayUntil(tick+1);
         }
         if (count>1000)
@@ -87,8 +88,13 @@ void CAN_SendTestMessage(void)
 [[noreturn]] void usercode_task3(void *argument) {
     while (true) {
         const auto tick = osKernelGetTickCount();
-        CAN_SendTestMessage();
-        osDelayUntil(tick + 1000);
+        //CAN_SendTestMessage();
+        //tx_data[0]=0x07;
+        //motor_0.SetSpeed(60, 0);
+        motor_0.SetPosition(target_position,0,0);
+        motor_0.handle();
+        HAL_CAN_AddTxMessage(&hcan1, &tx_header, tx_data, CAN_FilterFIFO0);
+        osDelayUntil(tick + 1);
     }
 }
 

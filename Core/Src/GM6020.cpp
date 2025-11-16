@@ -8,19 +8,19 @@
 extern uint8_t tx_data[8];
 void GM6020::canRxMsgCallback(const uint8_t rx_data[8]) {
     int ecd_angle_origin = rx_data[0] << 8 | rx_data[1];
-    ecd_angle_ = static_cast<float>(ecd_angle_origin) * 360.f / 8191.f;
+    ecd_angle_ = static_cast<float>(ecd_angle_origin) * 360.f / 8191.f -first_ecd_angle_;
     delta_ecd_angle_ = ecd_angle_ - last_ecd_angle_;
     last_ecd_angle_ = ecd_angle_;
-    if (delta_ecd_angle_ > 180.f) {
-        delta_ecd_angle_ = 360.f - delta_ecd_angle_;
-    } else if (delta_ecd_angle_ < -180.f) {
-        delta_ecd_angle_ = 360.f + delta_ecd_angle_;
-    }
+    // if (delta_ecd_angle_ > 180.f) {
+    //     delta_ecd_angle_ = 360.f - delta_ecd_angle_;
+    // } else if (delta_ecd_angle_ < -180.f) {
+    //     delta_ecd_angle_ = 360.f + delta_ecd_angle_;
+    // }
     delta_angle_ = delta_ecd_angle_ / ratio_;
     angle_ += delta_angle_;
-    if (angle_ < 0) {
+    if (angle_ < -180.f) {
         angle_ += 360.f;
-    } else if (angle_ > 360.f) {
+    } else if (angle_ > 180.f) {
         angle_ -= 360.f;
     }
     int16_t current_origin = (rx_data[4] << 8 | rx_data[5]) & 0x3FFF;
@@ -33,6 +33,8 @@ void GM6020::canRxMsgCallback(const uint8_t rx_data[8]) {
 }
 void GM6020::SetPosition(float target_position, float feedforward_speed, float feedforward_intensity) {
     target_angle_ = target_position;
+    if (target_angle_<max_target_angle_low_)target_angle_=max_target_angle_low_;
+    else if (target_angle_>max_target_angle_high_)target_angle_=max_target_angle_high_;
     feedforward_speed_ = feedforward_speed;
     feedforward_intensity_ = feedforward_intensity;
     control_method_ = POSITION_SPEED;
@@ -65,8 +67,16 @@ void GM6020::handle() {
             break;
     }
     int16_t current_tmp = (int16_t)(output_intensity_ * 16384.f / 3.0f);
-    tx_data[2] = current_tmp >> 8;
-    tx_data[3] = current_tmp | 0x0F;
+    // tx_data[2] = current_tmp >> 8;
+    // tx_data[3] = current_tmp | 0x0F;
+    if (tag_==0) {
+        tx_data[0] = current_tmp >> 8;
+        tx_data[1] = current_tmp | 0x0F;
+    }
+    else if (tag_==1) {
+        tx_data[6] = current_tmp >> 8;
+        tx_data[7] = current_tmp | 0x0F;
+    }
 }
 float GM6020::FeedforwardIntensityCalc(float current_angle) {
     float feedforward_torque = 0.5f * 9.8f * sinf(current_angle * 3.1415f / 180.f) * 55.24f / 1000.0f;

@@ -16,10 +16,10 @@ extern CAN_RxHeaderTypeDef rx_header;
 
 uint8_t tx_data[8]={0};
 uint8_t rx_data[8]={0};
-PID spid(0.0f, 0, 0.0f, 0, 0, 0.1f);
-PID ppid(0.0f, 0.0f, 0.0f, 0, 0, 0.1f);
-GM6020 motor_0(1.0f, spid, ppid, 0, 0);
-GM6020 motor_1(1.0f, spid, ppid, 0, 0);
+PID spid(0.005f, 0.0f, 0.f, 0.4, 3, 0.1f);
+PID ppid(40.0f, 0.0f, 100.0f, 0, 2000, 0.1f);
+GM6020 motor_0(1.0f, spid, ppid, 0, 0,-19.9,-180.f,180.f,0);//水平
+GM6020 motor_1(1.0f, spid, ppid, 0, 0,19.25,-28.f,28.f,1);//垂直
 extern"C" void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef*huart,uint16_t size) {
     if (huart==&huart3) {
         size_test=size;
@@ -36,7 +36,7 @@ extern "C" void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef* hcan) {
         if (rx_header.StdId==0x205) {
             motor_0.canRxMsgCallback(rx_data);
         }
-        else if (rx_header.StdId==0x206) {
+        else if (rx_header.StdId==0x208) {
             motor_1.canRxMsgCallback(rx_data);
 
         }
