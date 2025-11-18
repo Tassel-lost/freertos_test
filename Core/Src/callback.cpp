@@ -20,8 +20,8 @@ PID spid(0.005f, 0.0f, 0.f, 0.4, 3, 0.1f);
 PID ppid(40.0f, 0.0f, 100.0f, 0, 2000, 0.1f);
 
 
-PID spid_1 (0.0015f, 0.0f, 0.f, 0.4, 3, 0.1f);
-PID ppid_1 (200.0f, 0.01f, 3000.0f, 15, 2000, 0.1f);
+PID spid_1 (0.001f, 0.0f, 0.f, 0.4, 3, 0.1f);
+PID ppid_1 (250.0f, 0.01f, 3000.0f, 15, 2000, 0.1f);
 GM6020 motor_0(1.0f, spid, ppid, 0, 0,-19.9+10.76,-180.f,180.f,0);//水平
 GM6020 motor_1(1.0f, spid_1, ppid_1, 0, 0,19.25+66.36,-28.f,20.f,1);//垂直
 extern"C" void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef*huart,uint16_t size) {
