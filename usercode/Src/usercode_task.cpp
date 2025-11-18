@@ -38,16 +38,17 @@ osSemaphoreId_t test_semaphore_handle;
 // osEventFlagsAttr_t test_event_flags_attributes = { .name = "test_event_flags" };
 // osEventFlagsId_t test_event_flags_handle;
 
-void CAN_SendTestMessage(void)
+float feedforward_cal(float target)
 {
-    uint8_t test_data[8] = {0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88};
-    uint32_t mailbox;
-
-    if(HAL_CAN_AddTxMessage(&hcan1, &tx_header, test_data, &mailbox) == HAL_OK) {
-        count1++;
-    } else {
-        count2++;
+    float target_gear[11]={-29.f,-25.95f,-20.5f,-15.5f,-9.75f,-4.87f,1.23f,7.08f,10.76f,17.76f,20.35f};
+    float forward_gear[11]={-0.176,-0.161,-0.18,-0.23,-0.29,-0.30,-0.37,-0.56,-0.78,-0.79,-0.82};
+    for (int i=1;i<11;i++) {
+        if (target<target_gear[i]) {
+            float feedforward=forward_gear[i-1]+(forward_gear[i]-forward_gear[i-1])*(target-target_gear[i-1])/(target_gear[i]-target_gear[i-1]);
+            return feedforward*1;
+        }
     }
+    return forward_gear[10];
 }
 
 
@@ -89,15 +90,13 @@ void CAN_SendTestMessage(void)
 [[noreturn]] void usercode_task3(void *argument) {
     while (true) {
         const auto tick = osKernelGetTickCount();
-        target_position_0 =rc.control_left();
-        target_position_1 =rc.control_right();
-        //CAN_SendTestMessage();
-        //tx_data[6]=-0x0F;
-        motor_0.SetPosition(target_position_0,0,0);
-        motor_0.handle();
-        motor_1.SetPosition(target_position_1,0,0);
+        //target_position_0 =rc.control_left();
+        //target_position_1 =rc.control_right();
+        // motor_0.SetPosition(target_position_0,0,0);
+        // motor_0.handle();
+        motor_1.SetPosition(target_position_1,0,feedforward_cal(target_position_1));
         motor_1.handle();
-        //motor_1.SetSpeed(0,0);
+
 
 
 

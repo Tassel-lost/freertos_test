@@ -25,7 +25,9 @@ class RC {
     void init();
     void handle();
     float control_left(){return left_bar_horizontal*175.0f;}
-    float control_right(){return right_bar_horizontal*25.0f;}
+    float control_right(){float tmp= right_bar_horizontal*25.0f;
+        if (tmp>18.0){tmp=18.0;}
+        return tmp;}
 };
 
 
