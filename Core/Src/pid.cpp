@@ -33,8 +33,10 @@ float PID::calc(float ref, float fdb) {
     iout_ = err_sum_ * ki_;
     if (iout_ > i_max_) {
         iout_ = i_max_;
+        err_sum_ -=err_;
     } else if (iout_ < -i_max_) {
         iout_ = -i_max_;
+        err_sum_ -=err_;
     }
     dout_without_filter = (err_ - last_err_);
     dout_ = dout_without_filter * d_filter_k_ * kd_ + last_dout_ * (1 - d_filter_k_);

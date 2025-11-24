@@ -40,15 +40,16 @@ osSemaphoreId_t test_semaphore_handle;
 
 float feedforward_cal(float target)
 {
-    float target_gear[11]={-29.f,-25.95f,-20.5f,-15.5f,-9.75f,-4.87f,1.23f,7.08f,10.76f,17.76f,20.35f};
-    float forward_gear[11]={-0.176,-0.161,-0.18,-0.23,-0.29,-0.30,-0.37,-0.56,-0.78,-0.79,-0.82};
-    for (int i=1;i<11;i++) {
-        if (target<target_gear[i]) {
-            float feedforward=forward_gear[i-1]+(forward_gear[i]-forward_gear[i-1])*(target-target_gear[i-1])/(target_gear[i]-target_gear[i-1]);
-            return feedforward*1;
-        }
-    }
-    return forward_gear[10];
+    // float target_gear[11]={-29.f,-25.95f,-20.5f,-15.5f,-9.75f,-4.87f,1.23f,7.08f,10.76f,17.76f,20.35f};
+    // float forward_gear[11]={-0.176,-0.161,-0.18,-0.23,-0.29,-0.30,-0.37,-0.56,-0.78,-0.79,-0.82};
+    // for (int i=1;i<11;i++) {
+    //     if (target<target_gear[i]) {
+    //         float feedforward=forward_gear[i-1]+(forward_gear[i]-forward_gear[i-1])*(target-target_gear[i-1])/(target_gear[i]-target_gear[i-1]);
+    //         return feedforward*1;
+    //     }
+    // }
+    // return forward_gear[10];
+    return -0.5569*sinf(-0.029*target-2.081);
 }
 
 
